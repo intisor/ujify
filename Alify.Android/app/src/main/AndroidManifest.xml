@@ -83,6 +83,22 @@
             android:label="Sanctuary Playlists"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".WrappedAuditActivity"
+            android:exported="false"
+            android:label="2026 Wrapped Audit"
+            android:parentActivityName=".MainActivity" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <service
             android:name=".AlifyMonitorService"
             android:exported="false"

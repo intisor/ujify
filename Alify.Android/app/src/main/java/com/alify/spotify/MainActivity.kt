@@ -203,6 +203,29 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        // 2026 Wrapped Audit & Shareable Clean Card
+        binding.btnAuditWrapped.setOnClickListener {
+            startActivity(Intent(this, WrappedAuditActivity::class.java))
+        }
+
+        binding.btnShareCleanWrapped.setOnClickListener {
+            val stats = DashboardStatsManager.getStats(this)
+            val streakDays = com.streakkit.StreakKit.getState(this)?.optInt("currentStreak", 0) ?: 0
+            val engine = FilterEngine.fromPreferences(this)
+            val profileName = when (engine.profile) {
+                EthosProfile.ISLAMIC -> "Islamic Ethos"
+                EthosProfile.CHRISTIAN -> "Christian Ethos"
+                EthosProfile.FAMILY_FRIENDLY -> "Family Safe"
+                EthosProfile.GENERAL -> "General Safety"
+            }
+            WrappedShareCardGenerator.shareCleanWrappedCard(
+                context = this,
+                stats = stats,
+                streakDays = streakDays,
+                ethosProfileName = profileName
+            )
+        }
+
         // Unified AI Ethos Companion (DJ + Chat-to-Filter)
         fun isFilterDirective(input: String): Boolean {
             val lower = input.lowercase().trim()
