@@ -5,36 +5,21 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Ujify Outer Guardian Shield: Mind Protection & Audio Sanctity -->
-    <path
-        android:fillColor="#0D2418"
-        android:strokeColor="#1DB954"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M 54,18 C 72,18 84,23 84,38 C 84,63 70,80 54,90 C 38,80 24,63 24,38 C 24,23 36,18 54,18 Z" />
-
-    <!-- Pure Soundwaves radiating outward (Psychology of Pure Mind) -->
-    <path
-        android:strokeColor="#1DB954"
-        android:strokeAlpha="0.4"
-        android:strokeWidth="1.8"
-        android:strokeLineCap="round"
-        android:pathData="M 40,28 C 48,25 60,25 68,28" />
-
-    <!-- The Iconic 'U' Archetype (Tuning Fork / Harmonic Basin / Clean Stream) -->
-    <!-- Left Stem with smooth pill cap -->
+    <!-- Minimal geometric 'U' -->
     <path
         android:fillColor="#1DB954"
-        android:pathData="M 40,36 L 46,36 C 47.1,36 48,36.9 48,38 L 48,56 C 48,60.4 50.7,64 54,64 C 57.3,64 60,60.4 60,56 L 60,38 C 60,36.9 60.9,36 62,36 L 68,36 C 69.1,36 70,36.9 70,38 L 70,56 C 70,66 62.8,74 54,74 C 45.2,74 38,66 38,56 L 38,38 C 38,36.9 38.9,36 40,36 Z" />
+        android:pathData="M 34,30 L 41,30 C 42.1,30 43,30.9 43,32 L 43,56 C 43,62.1 47.9,67 54,67 C 60.1,67 65,62.1 65,56 L 65,32 C 65,30.9 65.9,30 67,30 L 74,30 C 75.1,30 76,30.9 76,32 L 76,56 C 76,68.2 66.2,78 54,78 C 41.8,78 32,68.2 32,56 L 32,32 C 32,30.9 32.9,30 34,30 Z" />
 
-    <!-- Inner Core: White Radiant Dot / Frequency Node (Pure Ethos / Conscious Clarity) -->
+    <!-- Soft light glow behind center beam -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M 54,42 A 4.5,4.5 0 1 1 53.99,42 Z" />
+        android:fillAlpha="0.22"
+        android:pathData="M 54,26 C 56.2,26 58,27.8 58,30 L 58,54 C 58,56.2 56.2,58 54,58 C 51.8,58 50,56.2 50,54 L 50,30 C 50,27.8 51.8,26 54,26 Z" />
 
+    <!-- Crisp white light beam at the center -->
     <path
-        android:fillColor="#00E676"
-        android:pathData="M 54,51 A 3,3 0 1 1 53.99,51 Z" />
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.95"
+        android:pathData="M 54,28 C 55.1,28 56,28.9 56,30 L 56,54 C 56,55.1 55.1,56 54,56 C 52.9,56 52,55.1 52,54 L 52,30 C 52,28.9 52.9,28 54,28 Z" />
 
 </vector>
