@@ -267,4 +267,35 @@ object PersistentVaultManager {
             false
         }
     }
+
+    /**
+     * Immediately deletes persisted local vault backups (for Spotify 5-day data deletion compliance).
+     */
+    fun deleteVault(context: Context) {
+        try {
+            val docsFile = File(
+                File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), VAULT_DIR_NAME),
+                VAULT_FILE_NAME
+            )
+            if (docsFile.exists()) docsFile.delete()
+
+            val dlFile = File(
+                File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), VAULT_DIR_NAME),
+                VAULT_FILE_NAME
+            )
+            if (dlFile.exists()) dlFile.delete()
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    val resolver = context.contentResolver
+                    val collection = MediaStore.Files.getContentUri("external")
+                    val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} = ?"
+                    resolver.delete(collection, selection, arrayOf(VAULT_FILE_NAME))
+                } catch (_: Exception) {}
+            }
+            Log.i(TAG, "Local persistent vault deleted.")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to delete persistent vault: ${e.message}")
+        }
+    }
 }

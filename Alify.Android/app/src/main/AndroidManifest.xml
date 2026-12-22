@@ -32,7 +32,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Spotify OAuth Redirect Intent Filter (Supports ujify://callback, hujjify://callback, and alify://callback) -->
+            <!-- Spotify OAuth Redirect Intent Filter (tazun://callback + legacy fallbacks) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="callback"
+                    android:scheme="tazun" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -108,7 +116,7 @@
         <service
             android:name=".UjifyMediaNotificationListener"
             android:exported="true"
-            android:label="Ujify Universal Guardian"
+            android:label="Tazun Playback Listener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -119,7 +127,7 @@
         <receiver
             android:name="com.streakkit.StreakWidgetProvider"
             android:exported="true"
-            android:label="Ujify Habit Streak">
+            android:label="Tazun Habit Streak">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

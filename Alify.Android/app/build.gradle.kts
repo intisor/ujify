@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-    archivesName.set("Ujify")
+    archivesName.set("Tazun")
 }
 
 android {
@@ -18,7 +18,7 @@ android {
         versionCode = 51
         versionName = "2.1.0"
 
-        manifestPlaceholders["redirectSchemeName"] = "ujify"
+        manifestPlaceholders["redirectSchemeName"] = "tazun"
         manifestPlaceholders["redirectHostName"] = "callback"
     }
 

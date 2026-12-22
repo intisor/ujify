@@ -48,7 +48,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Zero-friction Ethos Score • No Spotify Dev Key needed"
+                    android:text="External lyric ethos audit • Official API or pasted tracklist"
                     android:textColor="@color/spotify_sub_text"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -72,7 +72,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Paste your 'Your Top Songs 2026' (or any public Spotify playlist) link:"
+                    android:text="Paste songs (one per line: Artist - Song) or a Spotify playlist link:"
                     android:textColor="@color/spotify_light_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -81,7 +81,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="In Spotify: Open your Wrapped playlist → ⋮ → Share → Copy link."
+                    android:text="Tracklists work with zero login. Spotify playlist links use your connected Spotify API."
                     android:textColor="@color/spotify_sub_text"
                     android:textSize="12sp" />
 
@@ -89,19 +89,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
+                    android:gravity="top"
                     android:orientation="horizontal">
 
                     <EditText
                         android:id="@+id/etPlaylistUrl"
                         android:layout_width="0dp"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:maxLines="4"
                         android:layout_weight="1"
                         android:background="@drawable/stat_box_background"
-                        android:hint="https://open.spotify.com/playlist/..."
-                        android:inputType="textUri"
-                        android:paddingHorizontal="10dp"
-                        android:singleLine="true"
+                        android:gravity="top|start"
+                        android:hint="Artist - Song (one per line)&#10;or https://open.spotify.com/playlist/..."
+                        android:inputType="textMultiLine"
+                        android:padding="10dp"
                         android:textColor="@color/spotify_light_text"
                         android:textColorHint="@color/spotify_sub_text"
                         android:textSize="13sp" />
@@ -157,6 +159,18 @@
                         android:text="Fetching playlist..."
                         android:textColor="@color/spotify_sub_text"
                         android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCancelAudit"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Cancel"
+                        android:textColor="@color/spotify_light_text"
+                        android:textSize="12sp"
+                        app:cornerRadius="6dp"
+                        app:strokeColor="@color/spotify_sub_text" />
                 </LinearLayout>
 
             </LinearLayout>

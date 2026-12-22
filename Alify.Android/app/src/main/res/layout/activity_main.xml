@@ -29,7 +29,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ujify"
+                    android:text="Tazun"
                     android:textColor="@color/spotify_green"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -37,7 +37,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Clean Music &amp; Real-Time Lyric Filter"
+                    android:text="Balanced Listening &amp; Real-Time Lyric Filter"
                     android:textColor="@color/spotify_sub_text"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -207,6 +207,19 @@
                     app:cornerRadius="6dp"
                     app:strokeColor="@color/spotify_green" />
 
+                <!-- Spotify Attribution & Direct Link-Back (Policy Compliance) -->
+                <TextView
+                    android:id="@+id/btnOpenInSpotify"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:paddingVertical="4dp"
+                    android:text="Open track on Spotify ↗"
+                    android:textColor="@color/spotify_green"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
                 <!-- Active Filter Configuration Display -->
                 <View
                     android:layout_width="match_parent"
@@ -371,7 +384,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="AI Music DJ &amp; Rules"
+                        android:text="Custom Lyric Filter Rules"
                         android:textColor="@color/spotify_green"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -380,16 +393,17 @@
                         android:id="@+id/tvDjStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Pick music or save a filter rule"
+                        android:text="Personal filter rules"
                         android:textColor="@color/spotify_sub_text"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Vibe Chips -->
+                <!-- Vibe Chips hidden for Spotify Developer Policy compliance (no AI agent controlling playback) -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:visibility="gone"
                     android:scrollbars="none">
 
                     <LinearLayout
@@ -472,7 +486,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:background="@drawable/stat_box_background"
-                        android:hint="Vibe ('Afrobeat') or rule ('Allow romance')..."
+                        android:hint="Add a lyric rule (e.g. 'Allow romance', 'Block profanity')..."
                         android:textColorHint="@color/spotify_sub_text"
                         android:textColor="@color/spotify_light_text"
                         android:textSize="13sp"
@@ -486,7 +500,7 @@
                         android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:backgroundTint="@color/spotify_green"
-                        android:text="Spin"
+                        android:text="Save Rule"
                         android:textColor="@color/spotify_black"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -514,19 +528,39 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="2026 Wrapped Season"
-                    android:textColor="@color/spotify_green"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="2026 Wrapped Season"
+                        android:textColor="@color/spotify_green"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnDismissWrappedPromo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        android:text="✕"
+                        android:textColor="@color/spotify_sub_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Audit your 2026 Wrapped playlist (no dev key needed) or share your Clean Listening Card."
+                    android:text="Audit your 2026 tracklist or share your Tazun Clean Listening Card."
                     android:textColor="@color/spotify_sub_text"
                     android:textSize="12sp" />
 

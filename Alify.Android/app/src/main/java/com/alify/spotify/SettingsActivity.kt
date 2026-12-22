@@ -127,9 +127,9 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnCopyRedirectUri.setOnClickListener {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("Spotify Redirect URI", "ujify://callback")
+            val clip = ClipData.newPlainText("Spotify Redirect URI", "tazun://callback")
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this, "Redirect URI copied: ujify://callback", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Redirect URI copied: tazun://callback", Toast.LENGTH_SHORT).show()
         }
 
         // Dynamic AI Provider Key Helper

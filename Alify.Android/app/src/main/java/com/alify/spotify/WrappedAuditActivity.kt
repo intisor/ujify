@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.alify.spotify.databinding.ActivityWrappedAuditBinding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -21,6 +22,7 @@ class WrappedAuditActivity : AppCompatActivity() {
     private lateinit var binding: ActivityWrappedAuditBinding
     private lateinit var authManager: SpotifyAuthManager
     private var latestResult: WrappedAuditResult? = null
+    private var auditJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,9 +56,19 @@ class WrappedAuditActivity : AppCompatActivity() {
             val result = latestResult ?: return@setOnClickListener
             WrappedShareCardGenerator.shareWrappedAuditCard(this, result)
         }
+
+        binding.btnCancelAudit.setOnClickListener {
+            auditJob?.cancel()
+            auditJob = null
+            binding.btnStartAudit.isEnabled = true
+            binding.btnStartAudit.text = "Audit My 2026 Wrapped"
+            binding.llAuditProgress.visibility = View.GONE
+            Toast.makeText(this, "Audit cancelled", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun runAudit(playlistUrl: String) {
+        auditJob?.cancel()
         binding.btnStartAudit.isEnabled = false
         binding.btnStartAudit.text = "Auditing..."
         binding.llAuditProgress.visibility = View.VISIBLE
@@ -64,11 +76,11 @@ class WrappedAuditActivity : AppCompatActivity() {
         binding.progressBarAudit.progress = 0
         binding.tvAuditProgress.text = "Fetching playlist tracks..."
 
-        lifecycleScope.launch {
+        auditJob = lifecycleScope.launch {
             val token = withContext(Dispatchers.IO) { authManager.getValidAccessToken() }
-            val auditOutcome = WrappedAuditService.auditPlaylist(
+            val auditOutcome = WrappedAuditService.auditPlaylistOrTracklist(
                 context = this@WrappedAuditActivity,
-                playlistInput = playlistUrl,
+                input = playlistUrl,
                 spotifyToken = token
             ) { current, total, label ->
                 runOnUiThread {

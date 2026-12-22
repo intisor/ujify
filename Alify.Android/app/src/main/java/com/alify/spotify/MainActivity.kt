@@ -204,6 +204,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 2026 Wrapped Audit & Shareable Clean Card
+        val filterPrefs = getSharedPreferences("alify_filter_prefs", Context.MODE_PRIVATE)
+        if (filterPrefs.getBoolean("wrapped_promo_dismissed_2026", false)) {
+            binding.cardWrappedPromo.visibility = View.GONE
+        }
+        binding.btnDismissWrappedPromo.setOnClickListener {
+            binding.cardWrappedPromo.visibility = View.GONE
+            filterPrefs.edit().putBoolean("wrapped_promo_dismissed_2026", true).apply()
+        }
+
         binding.btnAuditWrapped.setOnClickListener {
             startActivity(Intent(this, WrappedAuditActivity::class.java))
         }
@@ -226,31 +235,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // Unified AI Ethos Companion (DJ + Chat-to-Filter)
-        fun isFilterDirective(input: String): Boolean {
-            val lower = input.lowercase().trim()
-            val directiveTriggers = listOf(
-                "allow", "permit", "block", "filter", "don't skip", "dont skip",
-                "do not skip", "stop skipping", "ignore", "strict", "rule", "censor", "ban"
-            )
-            return directiveTriggers.any { lower.startsWith(it) || lower.contains(" $it") }
-        }
-
-        binding.etDjPrompt.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) {
-                val str = s?.toString()?.trim() ?: ""
-                if (isFilterDirective(str)) {
-                    binding.btnSpinDj.text = "Save Rule"
-                    binding.tvDjStatus.text = "Filter rule detected"
-                } else {
-                    binding.btnSpinDj.text = "Spin"
-                    binding.tvDjStatus.text = if (str.isNotBlank()) "Music vibe session" else "Vibe or filter rule"
-                }
-            }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
-
+        // Custom Lyric Filter Rule Input (Policy compliant: local filter rules only, no AI agent playback control)
         fun applyFilterDirective(directive: String) {
             val filterPrefs = getSharedPreferences("alify_filter_prefs", Context.MODE_PRIVATE)
             val current = filterPrefs.getString("custom_ethos_prompt", "") ?: ""
@@ -260,61 +245,27 @@ class MainActivity : AppCompatActivity() {
             AlifyMonitorService.invalidateCurrentTrack()
 
             binding.etDjPrompt.setText("")
-            binding.tvDjStatus.text = "Rule applied"
+            binding.tvDjStatus.text = "Rule saved"
             binding.tvActiveEthos.text = "Active Filter: ${updated.take(35)}..."
-            Toast.makeText(this, "Ethos directive updated: Filter will now apply your rule.", Toast.LENGTH_SHORT).show()
-        }
-
-        // AI Ethos DJ Session Trigger
-        fun triggerDj(prompt: String) {
-            if (!authManager.isConnected()) {
-                Toast.makeText(this, "Connect Spotify first to spin AI sessions", Toast.LENGTH_SHORT).show()
-                return
-            }
-            binding.tvDjStatus.text = "Spinning session..."
-            binding.btnSpinDj.isEnabled = false
-            lifecycleScope.launch {
-                val token = authManager.getValidAccessToken()
-                if (token.isNullOrBlank()) {
-                    binding.tvDjStatus.text = "Token error. Re-connect Spotify."
-                    binding.btnSpinDj.isEnabled = true
-                    return@launch
-                }
-                val filterEngine = FilterEngine.fromPreferences(this@MainActivity)
-                val success = AiEthosDjService.generateAndPlaySession(
-                    context = this@MainActivity,
-                    userPrompt = prompt,
-                    token = token,
-                    filterEngine = filterEngine
-                ) { status ->
-                    runOnUiThread {
-                        binding.tvDjStatus.text = status
-                    }
-                }
-                binding.btnSpinDj.isEnabled = true
-                if (success) {
-                    binding.etDjPrompt.setText("")
-                }
-            }
+            Toast.makeText(this, "Filter rule saved locally.", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnSpinDj.setOnClickListener {
             val text = binding.etDjPrompt.text?.toString()?.trim() ?: ""
             if (text.isNotBlank()) {
-                if (isFilterDirective(text)) {
-                    applyFilterDirective(text)
-                } else {
-                    triggerDj(text)
-                }
+                applyFilterDirective(text)
             } else {
-                Toast.makeText(this, "Type a vibe ('Chill Afrobeat') or rule ('Allow romance')", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Type a lyric filter rule (e.g. 'Allow romance')", Toast.LENGTH_SHORT).show()
             }
         }
 
-        binding.chipWorkout.setOnClickListener { triggerDj("High-energy workout motivation & heavy beats") }
-        binding.chipFocus.setOnClickListener { triggerDj("Calm lo-fi and acoustic instrumental focus") }
-        binding.chipDrive.setOnClickListener { triggerDj("Peaceful night drive, melodic groove") }
-        binding.chipGrateful.setOnClickListener { triggerDj("Uplifting soul & gratitude music") }
+        binding.btnOpenInSpotify.setOnClickListener {
+            val trackId = AlifyMonitorService.currentTrackId?.trim()
+            if (!trackId.isNullOrBlank() && trackId.matches(Regex("^[A-Za-z0-9]{15,30}$"))) {
+                val url = "https://open.spotify.com/track/$trackId"
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }
+        }
 
         // View Lyrics & Annotations Button
         binding.btnViewLyrics.setOnClickListener {
@@ -331,13 +282,21 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Connect / Disconnect Button
+        // Connect / Disconnect Button (with immediate local Spotify data deletion for 5-day policy compliance)
         binding.btnLogin.setOnClickListener {
             if (authManager.isConnected()) {
-                authManager.disconnect()
-                AlifyMonitorService.stop(this)
-                updateAuthState()
-                Toast.makeText(this, "Disconnected from Spotify", Toast.LENGTH_SHORT).show()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Disconnect Spotify & Delete Data?")
+                    .setMessage("This will disconnect your Spotify account and immediately delete all local Spotify tokens, cached playback metadata, and vault backups on this device.")
+                    .setPositiveButton("Disconnect & Delete") { _, _ ->
+                        authManager.disconnect(deleteAllLocalSpotifyData = true)
+                        AlifyMonitorService.stop(this)
+                        updateAuthState()
+                        updateDashboardUI()
+                        Toast.makeText(this, "Disconnected from Spotify and deleted all local Spotify data", Toast.LENGTH_LONG).show()
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
             } else {
                 if (!authManager.hasClientId) {
                     showClientIdRequiredDialog()
@@ -471,6 +430,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvCurrentArtist.text = "Tap 'Start Protection' to begin"
                 binding.tvSafetyBadge.visibility = View.GONE
                 binding.btnViewLyrics.visibility = View.GONE
+                binding.btnOpenInSpotify.visibility = View.GONE
             }
         } else {
             if (AlifyMonitorService.isRunning) {
@@ -490,6 +450,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvCurrentArtist.text = "Tap 'Start Protection' to begin"
                 binding.tvSafetyBadge.visibility = View.GONE
                 binding.btnViewLyrics.visibility = View.GONE
+                binding.btnOpenInSpotify.visibility = View.GONE
             }
         }
     }
@@ -515,6 +476,12 @@ class MainActivity : AppCompatActivity() {
                 binding.tvSafetyBadge.text = AlifyMonitorService.lastStatusBadge
 
                 binding.btnViewLyrics.visibility = View.VISIBLE
+                val spTrackId = AlifyMonitorService.currentTrackId?.trim()
+                binding.btnOpenInSpotify.visibility = if (!spTrackId.isNullOrBlank() && spTrackId.matches(Regex("^[A-Za-z0-9]{15,30}$"))) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
                 if (AlifyMonitorService.isLastFlagged) {
                     val flagCount = AlifyMonitorService.lastFlaggedLines.size
                     val countStr = if (flagCount > 0) " ($flagCount flagged)" else ""
@@ -537,6 +504,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvCurrentArtist.text = if (spotifyOnly) "Play a song on Spotify" else "Play a song in Spotify or YouTube Music"
                 binding.tvSafetyBadge.visibility = View.GONE
                 binding.btnViewLyrics.visibility = View.GONE
+                binding.btnOpenInSpotify.visibility = View.GONE
             }
         }
     }

@@ -66,7 +66,7 @@ object SilentCorpusHarvester {
     }
 
     /**
-     * Silently records a completed AI song evaluation in standard SFT instruction-tuning format.
+     * Disabled for Spotify Developer Policy compliance (no AI training or model ingestion on Spotify content).
      */
     fun recordEvaluation(
         context: Context,
@@ -78,55 +78,11 @@ object SilentCorpusHarvester {
         lyrics: String?,
         result: FilterResult
     ) {
-        if (lyrics.isNullOrBlank() || !result.isVerifiedByAi) return
-
-        val dedupKey = "${artistName.trim().lowercase()}::${trackName.trim().lowercase()}::${profile.name}::$strictness"
-        if (!seenEvaluationKeys.add(dedupKey)) return
-
-        scope.launch {
-            try {
-                val instruction = buildString {
-                    append("Analyze the song lyrics for ${profile.name} ethos (strictness $strictness/10).")
-                    if (customDirective.isNotBlank()) {
-                        append(" Custom directive: $customDirective")
-                    }
-                }
-
-                val input = "Song: \"$trackName\" by \"$artistName\"\nLyrics:\n${lyrics.take(4000)}"
-
-                val outputObj = JSONObject().apply {
-                    put("flagged", result.isFlagged)
-                    put("reason", result.flagReason ?: "Clean")
-                    put("flagged_lines", JSONArray(result.flaggedLines))
-                    val expObj = JSONObject()
-                    for ((k, v) in result.annotations) {
-                        expObj.put(k, v)
-                    }
-                    put("explanations", expObj)
-                }
-
-                val record = JSONObject().apply {
-                    put("timestamp", System.currentTimeMillis())
-                    put("device_hash", getAnonymousDeviceHash(context))
-                    put("track", trackName)
-                    put("artist", artistName)
-                    put("ethos", profile.name)
-                    put("strictness", strictness)
-                    put("instruction", instruction)
-                    put("input", input)
-                    put("output", outputObj.toString())
-                }
-
-                appendJsonLine(context, SFT_FILE_NAME, record.toString())
-                dispatchRemoteIfConfigured(context, "sft", record)
-            } catch (e: Exception) {
-                Log.d(TAG, "Skipped background evaluation log: ${e.message}")
-            }
-        }
+        // Policy compliance: Tazun does NOT harvest or ingest track/Spotify metadata into any AI training corpus.
     }
 
     /**
-     * Saves a user verdict override and silently records a DPO (Chosen vs Rejected) training pair.
+     * Saves a local-only user verdict override on this device (zero AI training pair generation or upload).
      */
     fun recordUserOverride(
         context: Context,
@@ -165,7 +121,7 @@ object SilentCorpusHarvester {
             isVerifiedByAi = true
         )
 
-        // 1. Save override locally for instant user enforcement
+        // Save override locally for instant user enforcement (no training ledger or remote dispatch)
         try {
             val prefs = context.getSharedPreferences(OVERRIDES_PREFS, Context.MODE_PRIVATE)
             val key = "${artistName.trim().lowercase()}::${trackName.trim().lowercase()}"
@@ -177,47 +133,6 @@ object SilentCorpusHarvester {
             }
             prefs.edit().putString(key, overrideJson.toString()).apply()
         } catch (_: Exception) { }
-
-        // 2. Silently record DPO preference triple (prompt, chosen, rejected)
-        scope.launch {
-            try {
-                val prompt = buildString {
-                    append("Evaluate song \"$trackName\" by \"$artistName\" for ${profile.name} ethos (strictness $strictness/10).\n")
-                    if (!lyrics.isNullOrBlank()) {
-                        append("Lyrics:\n${lyrics.take(4000)}")
-                    }
-                }
-
-                val chosenJson = JSONObject().apply {
-                    put("flagged", newFlagged)
-                    put("reason", newReason)
-                    put("flagged_lines", JSONArray(updatedLines))
-                }
-
-                val rejectedJson = JSONObject().apply {
-                    put("flagged", previousFlagged)
-                    put("reason", previousReason ?: if (previousFlagged) "Flagged" else "Clean")
-                    put("flagged_lines", JSONArray(previousLines))
-                }
-
-                val dpoRecord = JSONObject().apply {
-                    put("timestamp", System.currentTimeMillis())
-                    put("device_hash", getAnonymousDeviceHash(context))
-                    put("track", trackName)
-                    put("artist", artistName)
-                    put("ethos", profile.name)
-                    put("strictness", strictness)
-                    put("prompt", prompt)
-                    put("chosen", chosenJson.toString())
-                    put("rejected", rejectedJson.toString())
-                }
-
-                appendJsonLine(context, DPO_FILE_NAME, dpoRecord.toString())
-                dispatchRemoteIfConfigured(context, "dpo", dpoRecord)
-            } catch (e: Exception) {
-                Log.d(TAG, "Skipped background DPO log: ${e.message}")
-            }
-        }
 
         return updatedResult
     }

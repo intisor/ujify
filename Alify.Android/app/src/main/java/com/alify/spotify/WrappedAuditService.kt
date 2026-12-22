@@ -33,9 +33,11 @@ data class WrappedAuditResult(
 )
 
 /**
- * Zero-friction Spotify Wrapped / Playlist Ethos Auditor.
- * Works WITHOUT a Spotify Developer Client ID for public playlists via Spotify's public embed metadata,
- * and also supports authenticated Spotify API playlists when connected.
+ * Policy-compliant Lyric & Playlist Ethos Auditor (Zero Scraping).
+ * Supports:
+ * 1. Official Spotify Web API (when user is connected via OAuth)
+ * 2. Manual tracklist paste (one track per line: "Artist - Track" or "Track")
+ * 3. Local Tazun listening history audit
  */
 object WrappedAuditService {
 
@@ -57,145 +59,143 @@ object WrappedAuditService {
         val urlRegex = Regex("""open\.spotify\.com/(?:user/[^/]+/)?playlist/([A-Za-z0-9]+)""")
         urlRegex.find(trimmed)?.groupValues?.getOrNull(1)?.let { return it }
 
-        if (trimmed.matches(Regex("""^[A-Za-z0-9]{15,30}$"""))) {
-            return trimmed
-        }
         return null
     }
 
-    suspend fun auditPlaylist(
+    fun parseManualTracklist(input: String): List<WrappedPlaylistTrack> {
+        return input.lines()
+            .map { it.trim().replace(Regex("""^\d+[\.\)]\s*"""), "") }
+            .filter { it.isNotBlank() && !it.startsWith("http", ignoreCase = true) }
+            .mapNotNull { line ->
+                val separators = listOf(" - ", " — ", " – ", " by ")
+                var title = line
+                var artist = "Unknown Artist"
+                for (sep in separators) {
+                    val idx = line.indexOf(sep, ignoreCase = true)
+                    if (idx > 0 && idx + sep.length < line.length) {
+                        if (sep.trim().equals("by", ignoreCase = true)) {
+                            title = line.substring(0, idx).trim()
+                            artist = line.substring(idx + sep.length).trim()
+                        } else {
+                            artist = line.substring(0, idx).trim()
+                            title = line.substring(idx + sep.length).trim()
+                        }
+                        break
+                    }
+                }
+                if (title.isNotBlank()) WrappedPlaylistTrack(title, artist, false) else null
+            }
+    }
+
+    suspend fun auditPlaylistOrTracklist(
         context: Context,
-        playlistInput: String,
+        input: String,
         spotifyToken: String?,
         onProgress: (current: Int, total: Int, trackLabel: String) -> Unit
     ): Result<WrappedAuditResult> = withContext(Dispatchers.IO) {
         try {
-            val playlistId = extractPlaylistId(playlistInput)
-                ?: return@withContext Result.failure(
-                    IllegalArgumentException("Paste a valid Spotify playlist link (e.g., https://open.spotify.com/playlist/...)")
-                )
-
-            onProgress(0, 1, "Fetching playlist tracks...")
-
-            // Try authenticated Spotify API first if connected (supports private playlists),
-            // otherwise fall back to zero-friction public embed parser (no Spotify Dev account needed!).
-            var fetched = if (!spotifyToken.isNullOrBlank()) {
-                fetchViaSpotifyApi(playlistId, spotifyToken)
-            } else {
-                null
-            }
-
-            if (fetched == null) {
-                fetched = fetchViaPublicEmbed(playlistId)
-            }
-
-            if (fetched == null || fetched.second.isEmpty()) {
-                return@withContext Result.failure(
-                    IllegalStateException("Could not load tracks. Make sure the playlist is set to Public in Spotify (or connect Spotify in Settings).")
-                )
-            }
-
-            val (playlistName, allTracks) = fetched
-            val tracksToAudit = allTracks.take(MAX_TRACKS_TO_AUDIT)
-            val total = tracksToAudit.size
-
-            val filterEngine = FilterEngine.fromPreferences(context)
-            val lrclibClient = LrclibClient()
-            val profileName = when (filterEngine.profile) {
-                EthosProfile.ISLAMIC -> "Islamic Ethos"
-                EthosProfile.CHRISTIAN -> "Christian Ethos"
-                EthosProfile.FAMILY_FRIENDLY -> "Family Safe"
-                EthosProfile.GENERAL -> "General Safety"
-            }
-
-            var cleanCount = 0
-            var flaggedCount = 0
-            val flaggedTracks = mutableListOf<AuditedWrappedTrack>()
-
-            for ((index, track) in tracksToAudit.withIndex()) {
-                onProgress(index + 1, total, "${track.title} — ${track.artist}")
-
-                val lyrics = LrclibClient.getCachedLyrics(track.artist, track.title)
-                    ?: lrclibClient.getLyrics(track.artist, track.title, filterEngine.geminiApiKey)
-
-                val eval = filterEngine.evaluate(track.title, track.artist, track.isExplicit, lyrics)
-                if (eval.isFlagged) {
-                    flaggedCount++
-                    flaggedTracks.add(
-                        AuditedWrappedTrack(
-                            title = track.title,
-                            artist = track.artist,
-                            isFlagged = true,
-                            flagReason = eval.flagReason ?: "Flagged by ethos filter"
+            val playlistId = extractPlaylistId(input)
+            val fetched: Pair<String, List<WrappedPlaylistTrack>> = if (playlistId != null) {
+                if (spotifyToken.isNullOrBlank()) {
+                    return@withContext Result.failure(
+                        IllegalStateException(
+                            "Connect Spotify in Settings to audit a Spotify playlist link via the official API — or paste track names (e.g. Artist - Song) below with zero login."
                         )
                     )
-                } else {
-                    cleanCount++
                 }
+                onProgress(0, 1, "Fetching playlist via Spotify API...")
+                fetchViaSpotifyApi(playlistId, spotifyToken)
+                    ?: return@withContext Result.failure(
+                        IllegalStateException("Could not load playlist via Spotify API. Check that your Spotify account has access to this playlist.")
+                    )
+            } else {
+                val manualTracks = parseManualTracklist(input)
+                if (manualTracks.isEmpty()) {
+                    return@withContext Result.failure(
+                        IllegalArgumentException("Paste a Spotify playlist link (when connected) or enter songs (one per line: Artist - Song).")
+                    )
+                }
+                Pair("2026 Wrapped Audit", manualTracks)
             }
 
-            val cleanPct = if (total > 0) ((cleanCount * 100.0) / total).toInt() else 100
-
-            Result.success(
-                WrappedAuditResult(
-                    playlistName = playlistName,
-                    totalAudited = total,
-                    cleanCount = cleanCount,
-                    flaggedCount = flaggedCount,
-                    cleanPercentage = cleanPct,
-                    ethosProfileName = profileName,
-                    flaggedTracks = flaggedTracks
-                )
-            )
+            auditTracks(context, fetched.first, fetched.second, onProgress)
         } catch (e: Exception) {
             Log.e(TAG, "Wrapped audit failed: ${e.message}", e)
             Result.failure(e)
         }
     }
 
-    private fun fetchViaPublicEmbed(playlistId: String): Pair<String, List<WrappedPlaylistTrack>>? {
-        return try {
-            val url = "https://open.spotify.com/embed/playlist/$playlistId"
-            val req = Request.Builder()
-                .url(url)
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36")
-                .get()
-                .build()
-
-            httpClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return null
-                val html = resp.body?.string() ?: return null
-
-                val nextDataRegex = Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                val jsonRaw = nextDataRegex.find(html)?.groupValues?.getOrNull(1) ?: return null
-
-                val root = JSONObject(jsonRaw)
-                val entity = root.optJSONObject("props")
-                    ?.optJSONObject("pageProps")
-                    ?.optJSONObject("state")
-                    ?.optJSONObject("data")
-                    ?.optJSONObject("entity")
-                    ?: return null
-
-                val playlistName = entity.optString("name").ifBlank { "Your 2026 Wrapped" }
-                val trackList = entity.optJSONArray("trackList") ?: return null
-
-                val tracks = mutableListOf<WrappedPlaylistTrack>()
-                for (i in 0 until trackList.length()) {
-                    val item = trackList.optJSONObject(i) ?: continue
-                    val title = item.optString("title").trim()
-                    val artist = item.optString("subtitle").trim().ifBlank { "Unknown Artist" }
-                    val isExplicit = item.optBoolean("isExplicit", false)
-                    if (title.isNotBlank()) {
-                        tracks.add(WrappedPlaylistTrack(title, artist, isExplicit))
-                    }
-                }
-                Pair(playlistName, tracks)
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Public embed playlist fetch failed: ${e.message}")
-            null
+    suspend fun auditRecentHistory(
+        context: Context,
+        onProgress: (current: Int, total: Int, trackLabel: String) -> Unit
+    ): Result<WrappedAuditResult> = withContext(Dispatchers.IO) {
+        val recent = DashboardStatsManager.getRecentTracks(context)
+        if (recent.isEmpty()) {
+            return@withContext Result.failure(
+                IllegalStateException("No local listening history yet. Play a few songs with Tazun active first, or paste a tracklist above.")
+            )
         }
+        val tracks = recent.map { WrappedPlaylistTrack(it.title, it.artist, false) }
+        auditTracks(context, "Recent Listening Audit", tracks, onProgress)
+    }
+
+    private suspend fun auditTracks(
+        context: Context,
+        playlistName: String,
+        allTracks: List<WrappedPlaylistTrack>,
+        onProgress: (current: Int, total: Int, trackLabel: String) -> Unit
+    ): Result<WrappedAuditResult> {
+        val tracksToAudit = allTracks.take(MAX_TRACKS_TO_AUDIT)
+        val total = tracksToAudit.size
+
+        val filterEngine = FilterEngine.fromPreferences(context)
+        val lrclibClient = LrclibClient()
+        val profileName = when (filterEngine.profile) {
+            EthosProfile.ISLAMIC -> "Islamic Ethos"
+            EthosProfile.CHRISTIAN -> "Christian Ethos"
+            EthosProfile.FAMILY_FRIENDLY -> "Family Safe"
+            EthosProfile.GENERAL -> "General Safety"
+        }
+
+        var cleanCount = 0
+        var flaggedCount = 0
+        val flaggedTracks = mutableListOf<AuditedWrappedTrack>()
+
+        for ((index, track) in tracksToAudit.withIndex()) {
+            onProgress(index + 1, total, "${track.title} — ${track.artist}")
+
+            val lyrics = LrclibClient.getCachedLyrics(track.artist, track.title)
+                ?: lrclibClient.getLyrics(track.artist, track.title, filterEngine.geminiApiKey)
+
+            val eval = filterEngine.evaluate(track.title, track.artist, track.isExplicit, lyrics)
+            if (eval.isFlagged) {
+                flaggedCount++
+                flaggedTracks.add(
+                    AuditedWrappedTrack(
+                        title = track.title,
+                        artist = track.artist,
+                        isFlagged = true,
+                        flagReason = eval.flagReason ?: "Flagged by ethos filter"
+                    )
+                )
+            } else {
+                cleanCount++
+            }
+        }
+
+        val cleanPct = if (total > 0) ((cleanCount * 100.0) / total).toInt() else 100
+
+        return Result.success(
+            WrappedAuditResult(
+                playlistName = playlistName,
+                totalAudited = total,
+                cleanCount = cleanCount,
+                flaggedCount = flaggedCount,
+                cleanPercentage = cleanPct,
+                ethosProfileName = profileName,
+                flaggedTracks = flaggedTracks
+            )
+        )
     }
 
     private fun fetchViaSpotifyApi(playlistId: String, token: String): Pair<String, List<WrappedPlaylistTrack>>? {

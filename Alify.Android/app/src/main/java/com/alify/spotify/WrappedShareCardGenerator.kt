@@ -39,7 +39,7 @@ object WrappedShareCardGenerator {
         val canvas = Canvas(bitmap)
 
         drawDarkGradientBackground(canvas)
-        drawBrandHeader(canvas, "UJIFY CLEAN WRAPPED")
+        drawBrandHeader(canvas, "TAZUN CLEAN WRAPPED")
 
         // Hero Score Card
         val heroRect = RectF(72f, 340f, WIDTH - 72f, 820f)
@@ -81,10 +81,10 @@ object WrappedShareCardGenerator {
         }
         canvas.drawText("Guardrail: $ethosProfileName", WIDTH / 2f, 1554f, ethosPaint)
 
-        drawFooter(canvas, "Guarding my 2027 Spotify Wrapped on autopilot", "ujify.app")
+        drawFooter(canvas, "Guarding my 2027 listening on autopilot", "tazun.app")
 
-        val caption = "My Ujify Clean Wrapped: $cleanPct% Clean Listening (${stats.totalFlagged} flagged tracks blocked, $streakDays-day streak). Guarding my 2027 Spotify Wrapped on autopilot with Ujify."
-        saveAndShareBitmap(context, bitmap, "ujify_clean_wrapped.png", caption)
+        val caption = "My Tazun Clean Wrapped: $cleanPct% Clean Listening (${stats.totalFlagged} flagged tracks skipped, $streakDays-day streak). Keeping my listening balanced with Tazun."
+        saveAndShareBitmap(context, bitmap, "tazun_clean_wrapped.png", caption)
     }
 
     fun shareWrappedAuditCard(
@@ -107,7 +107,7 @@ object WrappedShareCardGenerator {
             result.cleanPercentage >= 90 -> "SANCTUARY READY"
             result.cleanPercentage >= 75 -> "MOSTLY CLEAN — TIGHTEN GUARDRAILS"
             result.cleanPercentage >= 50 -> "NEEDS GUARDRAILS FOR 2027"
-            else -> "COOKED — TIME FOR UJIFY IN 2027"
+            else -> "TIME FOR TAZUN IN 2027"
         }
 
         // Playlist Name
@@ -187,10 +187,10 @@ object WrappedShareCardGenerator {
             }
         }
 
-        drawFooter(canvas, "Fixing my 2027 Spotify Wrapped automatically", "ujify.app")
+        drawFooter(canvas, "Balancing my 2027 listening automatically", "tazun.app")
 
-        val caption = "My 2026 Spotify Wrapped Ethos Score: ${result.cleanPercentage}% Clean (${result.flaggedCount}/${result.totalAudited} flagged under ${result.ethosProfileName}). Fixing my 2027 Wrapped automatically with Ujify!"
-        saveAndShareBitmap(context, bitmap, "ujify_2026_wrapped_audit.png", caption)
+        val caption = "My 2026 Wrapped Ethos Score: ${result.cleanPercentage}% Clean (${result.flaggedCount}/${result.totalAudited} flagged under ${result.ethosProfileName}). Balancing my 2027 listening with Tazun!"
+        saveAndShareBitmap(context, bitmap, "tazun_2026_wrapped_audit.png", caption)
     }
 
     private fun drawDarkGradientBackground(canvas: Canvas) {
@@ -216,7 +216,7 @@ object WrappedShareCardGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("UJIFY", WIDTH / 2f, 165f, brandPaint)
+        canvas.drawText("TAZUN", WIDTH / 2f, 165f, brandPaint)
 
         val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -342,7 +342,7 @@ object WrappedShareCardGenerator {
                 putExtra(Intent.EXTRA_TEXT, caption)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(shareIntent, "Share Ujify Wrapped Card"))
+            context.startActivity(Intent.createChooser(shareIntent, "Share Tazun Card"))
         } catch (e: Exception) {
             Log.e(TAG, "Failed to share Wrapped card: ${e.message}", e)
         }

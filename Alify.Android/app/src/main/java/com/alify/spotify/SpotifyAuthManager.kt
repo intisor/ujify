@@ -20,7 +20,7 @@ class SpotifyAuthManager(private val context: Context) {
 
     companion object {
         private const val SPOTIFY_PREFS = "alify_spotify_prefs"
-        const val REDIRECT_URI = "ujify://callback"
+        const val REDIRECT_URI = "tazun://callback"
         const val SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-read-private"
 
         fun isSpotifyOnlyMode(context: Context): Boolean {
@@ -181,10 +181,23 @@ class SpotifyAuthManager(private val context: Context) {
         }
     }
 
-    fun disconnect() {
-        val savedCustomClientId = customClientId
+    /**
+     * Disconnects Spotify and immediately deletes all local Spotify tokens, cached playback metadata,
+     * and disk backups (complies with Spotify's 5-day data deletion requirement on disconnect).
+     */
+    fun disconnect(deleteAllLocalSpotifyData: Boolean = true) {
+        val savedCustomClientId = if (deleteAllLocalSpotifyData) null else customClientId
         prefs.edit().clear().apply()
-        customClientId = savedCustomClientId
+        if (!savedCustomClientId.isNullOrBlank()) {
+            customClientId = savedCustomClientId
+        }
+        if (deleteAllLocalSpotifyData) {
+            AlifyMonitorService.auditCache.clear()
+            QueueSyncManager.reset()
+            DashboardStatsManager.resetStats(context)
+            context.getSharedPreferences("hujjify_sanctuary_memory", Context.MODE_PRIVATE).edit().clear().apply()
+            PersistentVaultManager.deleteVault(context)
+        }
     }
 
     private fun generateCodeVerifier(): String {
