@@ -53,12 +53,12 @@ jobs:
       - name: Locate and Rename APK
         run: |
           mkdir -p artifacts
-          cp Alify.Android/app/build/outputs/apk/release/*.apk artifacts/Ujify.apk || cp Alify.Android/app/build/outputs/apk/release/app-release.apk artifacts/Ujify.apk
-          echo "APK successfully built at artifacts/Ujify.apk"
+          cp Alify.Android/app/build/outputs/apk/release/*.apk artifacts/Tazun.apk || cp Alify.Android/app/build/outputs/apk/release/app-release.apk artifacts/Tazun.apk
+          echo "APK successfully built at artifacts/Tazun.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ujify-Android-APK
-          path: artifacts/Ujify.apk
+          name: Tazun-Android-APK
+          path: artifacts/Tazun.apk
           retention-days: 30

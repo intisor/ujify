@@ -32,12 +32,12 @@ jobs:
       - name: Stage Standalone Single-File Executable
         run: |
           mkdir release-assets
-          Copy-Item "publish\win-x64\Ujify.exe" "release-assets\Ujify.exe" -Force
-          Compress-Archive -Path 'publish\win-x64\Ujify.exe' -DestinationPath 'release-assets\Ujify-Windows-x64.zip' -Force
+          Copy-Item "publish\win-x64\Tazun.exe" "release-assets\Tazun.exe" -Force
+          Compress-Archive -Path 'publish\win-x64\Tazun.exe' -DestinationPath 'release-assets\Tazun-Windows-x64.zip' -Force
 
       - name: Upload Windows Executable Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ujify-Windows-x64
+          name: Tazun-Windows-x64
           path: release-assets/*
           retention-days: 30
