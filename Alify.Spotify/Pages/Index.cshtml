@@ -1,20 +1,21 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Alify - Spotify Music Monitor";
+    ViewData["Title"] = "Tazun — Love the music. Guard the lyrics.";
 }
 
 <div class="container py-5" style="max-width: 820px;">
     <!-- Minimalist Hero -->
     <div class="clean-panel text-center py-5 mb-4">
-        <h1 class="h2 fw-bold text-dark mb-2" style="letter-spacing: -0.03em;">Alify</h1>
+        <img src="~/tazun-mark.svg" alt="Tazun" width="52" height="52" class="mb-3" />
+        <h1 class="h2 fw-bold mb-2">Tazun</h1>
         <p class="text-muted mb-4" style="font-size: 1.05rem;">
-            Real-time Spotify playback monitoring, content stance filtering, and verified lyrics.
+            Love the music. Guard the lyrics. Real-time playback monitoring and explicit lyric filtering for Windows.
         </p>
 
         @if (Model.IsAuthenticated)
         {
-            <div class="d-inline-flex flex-column align-items-center gap-3 p-4 border rounded-1 bg-white" style="border-color: var(--border-light) !important; min-width: 320px;">
+            <div class="d-inline-flex flex-column align-items-center gap-3 p-4 border rounded-1" style="background: var(--color-base); border-color: var(--color-line) !important; min-width: 320px;">
                 <span class="pill pill-green">● Spotify Connected</span>
                 <a asp-page="/Dashboard/Dashboard" class="btn-flat w-100">Go to Dashboard</a>
                 <form method="post" asp-page-handler="Logout" class="w-100">
@@ -24,7 +25,7 @@
         }
         else
         {
-            <div class="d-inline-flex flex-column align-items-center gap-3 p-4 border rounded-1 bg-white" style="border-color: var(--border-light) !important; min-width: 320px;">
+            <div class="d-inline-flex flex-column align-items-center gap-3 p-4 border rounded-1" style="background: var(--color-base); border-color: var(--color-line) !important; min-width: 320px;">
                 <p class="text-muted small mb-2">Connect your Spotify account to inspect queue and active playback</p>
                 <form method="post" asp-page-handler="Login" class="w-100">
                     <div class="form-floating mb-3">

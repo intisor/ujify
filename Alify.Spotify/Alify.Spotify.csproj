@@ -10,10 +10,10 @@
     <IncludeNativeLibrariesForSelfExtract Condition="'$(PublishSingleFile)' == 'true'">true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile Condition="'$(PublishSingleFile)' == 'true'">true</EnableCompressionInSingleFile>
     <ApplicationIcon>wwwroot\favicon.ico</ApplicationIcon>
-    <AssemblyTitle>Ujify</AssemblyTitle>
-    <Product>Ujify</Product>
-    <AssemblyName>Ujify</AssemblyName>
-    <Version>1.5.1</Version>
+    <AssemblyTitle>Tazun</AssemblyTitle>
+    <Product>Tazun</Product>
+    <AssemblyName>Tazun</AssemblyName>
+    <Version>2.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

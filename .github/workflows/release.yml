@@ -49,13 +49,13 @@ jobs:
       - name: Stage APK for Release
         run: |
           mkdir -p release-assets
-          cp Alify.Android/app/build/outputs/apk/release/*.apk release-assets/Ujify.apk || cp Alify.Android/app/build/outputs/apk/release/app-release.apk release-assets/Ujify.apk
+          cp Alify.Android/app/build/outputs/apk/release/*.apk release-assets/Tazun.apk || cp Alify.Android/app/build/outputs/apk/release/app-release.apk release-assets/Tazun.apk
 
       - name: Upload APK Staging Artifact
         uses: actions/upload-artifact@v4
         with:
           name: staged-apk
-          path: release-assets/Ujify.apk
+          path: release-assets/Tazun.apk
 
   build-desktop:
     name: Build Windows Desktop Executable
@@ -77,16 +77,16 @@ jobs:
       - name: Stage Single-File Executable and Package
         run: |
           mkdir release-assets
-          Copy-Item "publish\win-x64\Ujify.exe" "release-assets\Ujify.exe" -Force
-          Compress-Archive -Path 'publish\win-x64\Ujify.exe' -DestinationPath 'release-assets\Ujify-Windows-x64.zip' -Force
+          Copy-Item "publish\win-x64\Tazun.exe" "release-assets\Tazun.exe" -Force
+          Compress-Archive -Path 'publish\win-x64\Tazun.exe' -DestinationPath 'release-assets\Tazun-Windows-x64.zip' -Force
 
       - name: Upload Windows Staging Artifact
         uses: actions/upload-artifact@v4
         with:
           name: staged-desktop
           path: |
-            release-assets/Ujify.exe
-            release-assets/Ujify-Windows-x64.zip
+            release-assets/Tazun.exe
+            release-assets/Tazun-Windows-x64.zip
 
   publish-github-release:
     name: Create GitHub Release
@@ -110,9 +110,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            final-release/Ujify.apk
-            final-release/Ujify.exe
-            final-release/Ujify-Windows-x64.zip
+            final-release/Tazun.apk
+            final-release/Tazun.exe
+            final-release/Tazun-Windows-x64.zip
           fail_on_unmatched_files: false
           generate_release_notes: true
           draft: false
