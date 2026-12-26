@@ -1,4 +1,15 @@
-# Alify — Decoupled Music Playback & Semantic Lyric Ledger
+<p align="center">
+  <img src="./assets/hero-banner.svg" alt="Tazun (formerly Alify/Ujify) — Decoupled Music Playback & Semantic Lyric Ledger" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://tazun.intitech.dev"><img src="https://img.shields.io/badge/Live-tazun.intitech.dev-09090b?style=flat-square&labelColor=09090b&color=22c55e" alt="Live" /></a>
+  <img src="https://img.shields.io/badge/.NET-10.0-09090b?style=flat-square&labelColor=09090b&color=27272a" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/Auth-PKCE%20RFC%207636-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="PKCE" />
+  <a href="https://intitech.dev/work/tazun.html"><img src="https://img.shields.io/badge/Case%20Study-INTITECH-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="Case Study" /></a>
+</p>
+
+# Tazun (formerly Alify / Ujify) — Decoupled Music Playback & Semantic Lyric Ledger
 
 **Version:** 2.0 · **Target Framework:** .NET 10 (`net10.0`) · **OS:** Windows / Cross-platform
 
