@@ -106,3 +106,7 @@ dotnet test Alify.sln
 
 - `tests/Alify.Core.Tests`: Covers RFC 7636 PKCE vectors, canonical normalizer, heuristic stance fixtures, evidence validator, SQLite ledger transactions, policy evaluator, Gemini structured adapter, and safe diagnostics redaction.
 - `tests/Alify.Spotify.Tests`: Covers PKCE token exchange, skip attribution outcomes, bounded SSE channels, and playback fault matrix scenarios.
+
+---
+
+Built by [INTITECH](https://intitech.dev/) · [github.com/intisor](https://github.com/intisor)
